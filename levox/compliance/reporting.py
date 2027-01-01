@@ -8,9 +8,12 @@ GDPR compliance scoring, and premium/enterprise dashboards.
 import json
 import logging
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Union
+from typing import TYPE_CHECKING, Dict, Any, List, Optional, Union
 from datetime import datetime
 from dataclasses import asdict
+
+if TYPE_CHECKING:
+    from ..models.detection_result import DetectionResult
 
 from rich.console import Console
 from rich.table import Table

@@ -17,6 +17,8 @@ from pydantic import BaseModel, Field, validator
 from .exceptions import ConfigurationError
 from .security import get_security_config, SecurityConfig
 
+logger = logging.getLogger(__name__)
+
 try:
     from watchdog.observers import Observer
     from watchdog.events import FileSystemEventHandler
