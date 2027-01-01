@@ -1,0 +1,320 @@
+name: Levox Validation Framework
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'levox/**'
+      - 'tests/validation/**'
+      - '.github/workflows/validation.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'levox/**'
+      - 'tests/validation/**'
+      - '.github/workflows/validation.yml'
+  schedule:
+    # Run daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: 'Run benchmarking against other tools'
+        required: false
+        default: false
+        type: boolean
+      run_dashboard:
+        description: 'Generate dashboard report'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  validation:
+    name: Security Validation
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        python-version: ['3.8', '3.9', '3.10', '3.11']
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Cache pip dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-${{ matrix.python-version }}-
+    
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y nodejs npm
+        npm install -g semgrep
+    
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r levox/requirements.txt
+        pip install pytest pytest-cov pytest-html
+        pip install pyyaml
+    
+    - name: Install Levox
+      run: |
+        cd levox
+        pip install -e .
+    
+    - name: Run validation suite
+      run: |
+        cd tests/validation
+        python validate.py --cli --verbose
+      env:
+        PYTHONPATH: ${{ github.workspace }}/levox
+    
+    - name: Run pytest tests
+      run: |
+        cd tests/validation
+        python -m pytest test_validation_framework.py -v --tb=short
+      env:
+        PYTHONPATH: ${{ github.workspace }}/levox
+    
+    - name: Check validation thresholds
+      run: |
+        cd tests/validation
+        python -c "
+        import json
+        import sys
+        
+        # Find the most recent validation results
+        import glob
+        import os
+        from pathlib import Path
+        
+        results_dir = Path('results')
+        if not results_dir.exists():
+            print('❌ No results directory found')
+            sys.exit(1)
+        
+        result_files = list(results_dir.glob('validation_results_*.json'))
+        if not result_files:
+            print('❌ No validation result files found')
+            sys.exit(1)
+        
+        # Get the most recent file
+        latest_file = max(result_files, key=os.path.getctime)
+        print(f'📊 Checking results from: {latest_file}')
+        
+        with open(latest_file, 'r') as f:
+            results = json.load(f)
+        
+        summary = results['summary']
+        precision = summary['precision']
+        recall = summary['recall']
+        f1_score = summary['f1_score']
+        
+        print(f'📈 Current Metrics:')
+        print(f'  Precision: {precision:.3f}')
+        print(f'  Recall:    {recall:.3f}')
+        print(f'  F1-Score:  {f1_score:.3f}')
+        
+        # Check thresholds (80%)
+        threshold = 0.8
+        failed = False
+        
+        if precision < threshold:
+            print(f'❌ Precision below threshold: {precision:.3f} < {threshold}')
+            failed = True
+        
+        if recall < threshold:
+            print(f'❌ Recall below threshold: {recall:.3f} < {threshold}')
+            failed = True
+        
+        if f1_score < threshold:
+            print(f'❌ F1-Score below threshold: {f1_score:.3f} < {threshold}')
+            failed = True
+        
+        if failed:
+            print('💥 Validation failed - metrics below 80% threshold')
+            sys.exit(1)
+        else:
+            print('✅ All metrics above 80% threshold')
+        "
+      env:
+        PYTHONPATH: ${{ github.workspace }}/levox
+    
+    - name: Upload validation results
+      uses: actions/upload-artifact@v3
+      with:
+        name: validation-results-${{ matrix.python-version }}
+        path: tests/validation/results/
+        retention-days: 30
+    
+    - name: Upload test coverage
+      uses: actions/upload-artifact@v3
+      with:
+        name: test-coverage-${{ matrix.python-version }}
+        path: tests/validation/htmlcov/
+        retention-days: 30
+
+  benchmark:
+    name: Security Tool Benchmarking
+    runs-on: ubuntu-latest
+    needs: validation
+    if: ${{ github.event.inputs.run_benchmark == 'true' || github.event_name == 'schedule' }}
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y nodejs npm
+        npm install -g semgrep
+    
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r levox/requirements.txt
+        pip install pyyaml
+    
+    - name: Install Levox
+      run: |
+        cd levox
+        pip install -e .
+    
+    - name: Run benchmarking
+      run: |
+        cd tests/validation
+        python benchmark_framework.py --tools levox semgrep --verbose
+      env:
+        PYTHONPATH: ${{ github.workspace }}/levox
+    
+    - name: Upload benchmark results
+      uses: actions/upload-artifact@v3
+      with:
+        name: benchmark-results
+        path: tests/validation/benchmark_results/
+        retention-days: 30
+
+  dashboard:
+    name: Generate Dashboard
+    runs-on: ubuntu-latest
+    needs: validation
+    if: ${{ github.event.inputs.run_dashboard == 'true' || github.event_name == 'schedule' }}
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r levox/requirements.txt
+    
+    - name: Install Levox
+      run: |
+        cd levox
+        pip install -e .
+    
+    - name: Generate dashboard
+      run: |
+        cd tests/validation
+        python validate.py --cli --dashboard --port 8080
+      env:
+        PYTHONPATH: ${{ github.workspace }}/levox
+    
+    - name: Upload dashboard
+      uses: actions/upload-artifact@v3
+      with:
+        name: validation-dashboard
+        path: tests/validation/results/
+        retention-days: 30
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: validation
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Run Semgrep security scan
+      uses: returntocorp/semgrep-action@v1
+      with:
+        config: >-
+          p/security-audit
+          p/owasp-top-ten
+          p/secrets
+        output-format: sarif
+        output-file: semgrep-results.sarif
+    
+    - name: Upload Semgrep results
+      uses: actions/upload-artifact@v3
+      with:
+        name: semgrep-results
+        path: semgrep-results.sarif
+        retention-days: 30
+
+  notify:
+    name: Notify Results
+    runs-on: ubuntu-latest
+    needs: [validation, benchmark, dashboard, security-scan]
+    if: always()
+    
+    steps:
+    - name: Download validation results
+      uses: actions/download-artifact@v3
+      with:
+        name: validation-results-3.11
+        path: validation-results
+    
+    - name: Generate summary report
+      run: |
+        echo "# Validation Summary Report" > summary.md
+        echo "Generated: $(date)" >> summary.md
+        echo "" >> summary.md
+        
+        if [ -f "validation-results/validation_results_*.json" ]; then
+          echo "## Validation Results" >> summary.md
+          echo "✅ Validation completed successfully" >> summary.md
+        else
+          echo "## Validation Results" >> summary.md
+          echo "❌ Validation failed or no results found" >> summary.md
+        fi
+        
+        echo "" >> summary.md
+        echo "## Job Status" >> summary.md
+        echo "- Validation: ${{ needs.validation.result }}" >> summary.md
+        echo "- Benchmark: ${{ needs.benchmark.result }}" >> summary.md
+        echo "- Dashboard: ${{ needs.dashboard.result }}" >> summary.md
+        echo "- Security Scan: ${{ needs.security-scan.result }}" >> summary.md
+    
+    - name: Upload summary report
+      uses: actions/upload-artifact@v3
+      with:
+        name: summary-report
+        path: summary.md
+        retention-days: 30

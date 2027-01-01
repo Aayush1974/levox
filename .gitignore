@@ -1,0 +1,37 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Duplicate legacy package copy
+fortallix/
+
+# Local demo video workspace
+demo-videos/
+
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Generated scan reports & local history (contain local file paths)
+levox_report_*.json
+levox_report_*.html
+levox_report_*.pdf
+test_history.json
+
+# Logs and local OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db

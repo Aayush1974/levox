@@ -1,0 +1,19 @@
+{
+  "license": {
+    "tier": "enterprise"
+  },
+  "performance": {
+    "max_file_size_mb": 100,
+    "concurrent_workers": 4
+  },
+  "scan_optional": false,
+  "include_patterns": ["*.py", "*.js", "*.ts", "*.java", "*.go", "*.rb"],
+  "exclude_patterns": ["*.git/*", "*.venv/*", "node_modules/*", "__pycache__/*"],
+  "exclude_dirs": [".git", ".venv", "node_modules", "__pycache__"],
+  "output_format": "table",
+  "verbose": false,
+  "ml_enabled": true,
+  "enable_ast": true,
+  "enable_dataflow": true,
+  "enable_ml": true
+}

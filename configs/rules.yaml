@@ -1,0 +1,29 @@
+# Test configuration for hot-reload
+license:
+  tier: "premium"
+
+patterns:
+  - name: "email"
+    regex: '\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'
+    confidence: 0.85
+    risk_level: "medium"
+    description: "Email address detection"
+    languages: ["python", "javascript"]
+
+performance:
+  max_file_size_mb: 50
+  max_scan_time_seconds: 120
+
+enable_ast: true
+enable_dataflow: true
+enable_ml: true
+
+# CFG Analysis configuration
+cfg_analysis:
+  enabled: true
+  confidence_threshold: 0.6
+  max_file_size_bytes: 51200
+  max_cfg_nodes: 1000
+  max_analysis_time_seconds: 30
+  supported_languages: ["python", "javascript"]
+  cache_ast_parses: true

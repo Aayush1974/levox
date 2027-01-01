@@ -1,0 +1,100 @@
+{
+  "patterns": [
+    {
+      "name": "credit_card",
+      "regex": "\\b\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}\\b",
+      "confidence": 0.8,
+      "risk_level": "high",
+      "description": "Credit card number detection",
+      "enabled": true,
+      "languages": ["python", "javascript", "java", "cpp", "csharp", "php", "ruby", "go", "rust"]
+    },
+    {
+      "name": "email",
+      "regex": "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b",
+      "confidence": 0.9,
+      "risk_level": "medium",
+      "description": "Email address detection",
+      "enabled": true,
+      "languages": ["python", "javascript", "java", "cpp", "csharp", "php", "ruby", "go", "rust"]
+    },
+    {
+      "name": "ssn",
+      "regex": "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+      "confidence": 0.9,
+      "risk_level": "high",
+      "description": "Social Security Number detection",
+      "enabled": true,
+      "languages": ["python", "javascript", "java", "cpp", "csharp", "php", "ruby", "go", "rust"]
+    },
+    {
+      "name": "phone",
+      "regex": "\\b(\\+\\d{1,2}\\s?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}\\b",
+      "confidence": 0.7,
+      "risk_level": "medium",
+      "description": "Phone number detection",
+      "enabled": true,
+      "languages": ["python", "javascript", "java", "cpp", "csharp", "php", "ruby", "go", "rust"]
+    },
+    {
+      "name": "ip_address",
+      "regex": "\\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\b",
+      "confidence": 0.8,
+      "risk_level": "low",
+      "description": "IPv4 address detection",
+      "enabled": true,
+      "languages": ["python", "javascript", "java", "cpp", "csharp", "php", "ruby", "go", "rust"]
+    },
+    {
+      "name": "mac_address",
+      "regex": "\\b([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})\\b",
+      "confidence": 0.8,
+      "risk_level": "low",
+      "description": "MAC address detection",
+      "enabled": true,
+      "languages": ["python", "javascript", "java", "cpp", "csharp", "php", "ruby", "go", "rust"]
+    },
+    {
+      "name": "zip_code",
+      "regex": "\\b\\d{5}(-\\d{4})?\\b",
+      "confidence": 0.6,
+      "risk_level": "low",
+      "description": "US ZIP code detection",
+      "enabled": true,
+      "languages": ["python", "javascript", "java", "cpp", "csharp", "php", "ruby", "go", "rust"]
+    },
+    {
+      "name": "date_of_birth",
+      "regex": "\\b(0[1-9]|1[0-2])[/-](0[1-9]|[12]\\d|3[01])[/-](19|20)\\d{2}\\b",
+      "confidence": 0.7,
+      "risk_level": "medium",
+      "description": "Date of birth detection",
+      "enabled": true,
+      "languages": ["python", "javascript", "java", "cpp", "csharp", "php", "ruby", "go", "rust"]
+    },
+    {
+      "name": "passport",
+      "regex": "\\b[A-Z]{1,2}\\d{6,9}\\b",
+      "confidence": 0.6,
+      "risk_level": "high",
+      "description": "Passport number detection",
+      "enabled": true,
+      "languages": ["python", "javascript", "java", "cpp", "csharp", "php", "ruby", "go", "rust"]
+    },
+    {
+      "name": "driver_license",
+      "regex": "\\b[A-Z]\\d{7}\\b",
+      "confidence": 0.6,
+      "risk_level": "high",
+      "description": "Driver license number detection",
+      "enabled": true,
+      "languages": ["python", "javascript", "java", "cpp", "csharp", "php", "ruby", "go", "rust"]
+    }
+  ],
+  "metadata": {
+    "version": "1.0.0",
+    "last_updated": "2024-01-01",
+    "total_patterns": 10,
+    "description": "Default PII detection patterns for Levox"
+  }
+}
