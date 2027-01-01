@@ -1,10 +1,10 @@
-# Fortallix - Production-Grade PII/GDPR Detection CLI
+# Levox - Production-Grade PII/GDPR Detection CLI
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
-Fortallix is a high-performance, enterprise-grade CLI application for detecting Personally Identifiable Information (PII) and ensuring GDPR compliance in codebases. Built with a multi-tier detection architecture, it provides fast, accurate scanning with minimal false positives.
+Levox is a high-performance, enterprise-grade CLI application for detecting Personally Identifiable Information (PII) and ensuring GDPR compliance in codebases. Built with a multi-tier detection architecture, it provides fast, accurate scanning with minimal false positives.
 
 ## 🚀 Features
 
@@ -63,7 +63,7 @@ python main.py
 ### From PyPI (Coming Soon)
 
 ```bash
-pip install fortallix
+pip install levox
 ```
 
 ## 🚀 Quick Start
@@ -72,40 +72,40 @@ pip install fortallix
 
 ```bash
 # Scan current directory
-fortallix scan
+levox scan
 
 # Scan specific directory
-fortallix scan /path/to/codebase
+levox scan /path/to/codebase
 
 # Scan with CFG analysis (Premium+)
-fortallix scan --cfg
+levox scan --cfg
 
 # Generate detailed report
-fortallix scan --output report.json --format json
+levox scan --output report.json --format json
 
 # Configure detection rules
-fortallix configure --rules custom-rules.yaml
+levox configure --rules custom-rules.yaml
 ```
 
 ### Advanced CFG Analysis
 
 ```bash
 # Enable deep scanning with CFG analysis
-fortallix scan --cfg --cfg-confidence 0.7
+levox scan --cfg --cfg-confidence 0.7
 
 # Alternative flag name
-fortallix scan --deep-scan
+levox scan --deep-scan
 
 # Full enterprise scan with all stages
-fortallix scan --license-tier enterprise --cfg --format json
+levox scan --license-tier enterprise --cfg --format json
 ```
 
 ### CLI Commands
 
-- `fortallix scan` - Scan codebase for PII/GDPR violations
-- `fortallix configure` - Configure detection rules and settings
-- `fortallix report` - Generate and view reports
-- `fortallix feedback` - Provide feedback to improve detection
+- `levox scan` - Scan codebase for PII/GDPR violations
+- `levox configure` - Configure detection rules and settings
+- `levox report` - Generate and view reports
+- `levox feedback` - Provide feedback to improve detection
 
 ## ⚙️ Configuration
 
@@ -219,8 +219,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🆘 Support
 
 - **Documentation**: [docs.fortallix.ai](https://docs.fortallix.ai)
-- **Issues**: [GitHub Issues](https://github.com/fortallix/fortallix/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/fortallix/fortallix/discussions)
+- **Issues**: [GitHub Issues](https://github.com/levox/levox/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/levox/levox/discussions)
 
 ## 🏆 Enterprise Support
 
@@ -230,4 +230,4 @@ For enterprise customers, we offer:
 - Dedicated support
 - Training and consulting
 
-Contact us at enterprise@fortallix.ai for more information.
+Contact us at 19aayushmaanp@gmail.com & maverick2554@gmail.com for more information.
